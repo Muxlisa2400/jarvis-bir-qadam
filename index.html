@@ -341,8 +341,8 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 .ofis-card:hover{border-color:color-mix(in srgb,var(--c) 60%,transparent);transform:translateY(-2px)}
 .ofis-card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .ofis-ph{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,#3b2a1f,#1c1430 70%);overflow:hidden}
-.ofis-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:transform .5s}
-.ofis-card:hover .ofis-ph img{transform:scale(1.04)}
+.ofis-ph img,.ofis-ph video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:transform .5s}
+.ofis-card:hover .ofis-ph img,.ofis-card:hover .ofis-ph video{transform:scale(1.04)}
 .ofis-ph.noimg::after{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:700 2.4rem var(--font-hud,inherit);color:color-mix(in srgb,var(--c) 70%,#fff);opacity:.55}
 .ofis-st{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;font-size:.68rem;letter-spacing:.04em;color:#f1ecff;background:#0b0719c4;backdrop-filter:blur(4px);border:1px solid #ffffff1f}
 .ofis-st::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#8d86a8;vertical-align:1px}
@@ -1953,6 +1953,10 @@ scheduleApi();
 
 /* ---- ofis: har bir agent o'z ish stolida (rasm + HTML yozuvlar) ---- */
 const OFIS_IMG='assets/ofis/';
+/* video bor agentlar: assets/ofis/<id>.mp4 qo'shilganda shu ro'yxatga yoziladi */
+const OFIS_VID=new Set([]);
+/* ekranda ko'rinmagan videolar to'xtab turadi (batareya va trafik tejaladi) */
+const ofisObs=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play?.().catch(()=>{});else v.pause?.();}),{threshold:.15}):null;
 const OFIS_ACT={brifing:'Kunlik brifingni yozmoqda',vakansiya:'Vakansiyalar jadvalini ko‘rmoqda',moslash:'Nomzod va vakansiyani solishtirmoqda',shikoyat:'Murojaatlarni o‘qib chiqmoqda',kuzatuv:'Kuzatuv ekranini tekshirmoqda',xat:'Rahbariyatga xat yozmoqda',xotira:'Arxiv va xotira yozuvlarini saralamoqda',sifat:'Ma’lumotlar sifatini tekshirmoqda'};
 const OFIS_ST={w:['ishlamoqda','w'],q:['navbatda','q'],d:['tayyor','d'],i:['bo‘sh','i']};
 function poStatus(a){
@@ -1963,6 +1967,12 @@ function poStatus(a){
 }
 function ofisPhoto(id,alt){
  const f=node('div','');f.className='ofis-ph';f.dataset.i=alt.charAt(0);
+ if(OFIS_VID.has(id)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const v=document.createElement('video');v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';
+  v.poster=OFIS_IMG+id+'.jpg';v.setAttribute('aria-label',alt);v.src=OFIS_IMG+id+'.mp4';
+  v.onerror=()=>{v.replaceWith(Object.assign(new Image(),{src:OFIS_IMG+id+'.jpg',alt}));};
+  f.append(v);ofisObs?.observe(v);return f;
+ }
  const im=new Image();im.src=OFIS_IMG+id+'.jpg';im.alt=alt;im.loading='lazy';im.decoding='async';
  im.onerror=()=>{im.remove();f.classList.add('noimg');};
  f.append(im);return f;
@@ -1995,6 +2005,9 @@ function renderOfis(box){
  if(!box)return;
  let g=box.querySelector('.ofis');if(!g){g=node('div','');g.className='ofis';box.replaceChildren(g);}
  const items=[...AGENTS.slice(0,2).map(ofisCard),ofisJarvis(),...AGENTS.slice(2).map(ofisCard)];
+ /* rasm/videoni qayta yaratmaymiz: eski media qoladi, faqat holat belgisi yangilanadi */
+ for(const c of items){const old=g.querySelector('.ofis-card[data-agent="'+c.dataset.agent+'"] .ofis-ph');if(!old)continue;
+  const ph=c.querySelector('.ofis-ph');old.querySelector('.ofis-st')?.replaceWith(ph.querySelector('.ofis-st'));ph.replaceWith(old);}
  g.replaceChildren(...items);
 }
 
