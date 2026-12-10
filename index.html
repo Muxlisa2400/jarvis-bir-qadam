@@ -344,13 +344,17 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 .ofis-spot.st-w::before{background:var(--c);box-shadow:0 0 0 2px #0b0719aa,0 0 10px var(--c);animation:ofpulse 1.2s ease-in-out infinite}
 .ofis-spot.st-q::before{background:#f5c15a}.ofis-spot.st-d::before{background:#5fe0a0}
 .ofis-spot:hover,.ofis-spot:focus-visible{background:color-mix(in srgb,var(--c) 10%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent),0 0 24px color-mix(in srgb,var(--c) 25%,transparent);outline:0}
-.ofis-tag{position:absolute;left:50%;bottom:calc(100% - 8px);transform:translate(-50%,4px);display:flex;align-items:center;gap:6px;white-space:nowrap;padding:4px 10px;border-radius:99px;background:#0b0719e0;backdrop-filter:blur(6px);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);font-size:.72rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-.ofis-tag b{font:700 .72rem var(--font-hud,inherit);letter-spacing:.1em;color:color-mix(in srgb,var(--c) 70%,#fff)}
-.ofis-tag em{font-style:normal;color:#d6d0ea}
-.ofis-tag .dot,.ofis-chip .dot{width:7px;height:7px;border-radius:50%;background:#8d86a8;flex:none}
+.ofis-kart{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:min(92%,190px);display:grid;gap:2px;padding:6px 9px 7px;border-radius:9px;text-align:left;background:#0b0719d9;backdrop-filter:blur(6px);border:1px solid #ffffff1c;border-top:2px solid var(--c);box-shadow:0 6px 18px #0008;pointer-events:none;transition:transform .2s,border-color .2s}
+.ok-h{display:flex;align-items:center;gap:6px;min-width:0}
+.ok-h b{font:700 .7rem var(--font-hud,inherit);letter-spacing:.1em;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.ok-st{margin-left:auto;font-style:normal;font-size:.62rem;color:#b9b2d3;white-space:nowrap}
+.ok-ac{font-size:.66rem;line-height:1.3;color:#e4def5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ok-mt{font-size:.6rem;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.ofis-spot:hover .ofis-kart,.ofis-spot:focus-visible .ofis-kart{transform:translateX(-50%) translateY(-3px);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.ofis-spot.st-w .ofis-kart{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent),0 6px 22px color-mix(in srgb,var(--c) 25%,transparent)}
+.ofis-spot.is-j .ofis-kart{width:min(80%,220px)}
+.ofis-kart .dot,.ofis-chip .dot{width:7px;height:7px;border-radius:50%;background:#8d86a8;flex:none}
 .st-w .dot{background:var(--c);box-shadow:0 0 6px var(--c)}.st-q .dot{background:#f5c15a}.st-d .dot{background:#5fe0a0}
-.ofis-spot:hover .ofis-tag,.ofis-spot:focus-visible .ofis-tag{opacity:1;transform:translate(-50%,0)}
-.ofis-spot.lo .ofis-tag{bottom:auto;top:22%}
 .ofis-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ofis-chip{--c:#c084ff;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#120c22;border:1px solid #ffffff14;color:var(--text);font:inherit;font-size:.74rem;cursor:pointer}
 .ofis-chip b{font:700 .7rem var(--font-hud,inherit);letter-spacing:.1em}
@@ -359,7 +363,9 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 .ofis-chip.st-w{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
 @keyframes ofpulse{50%{opacity:.35}}
 @media(max-width:640px){.ofis-scene{border-radius:10px}.ofis-spot::before{width:7px;height:7px;margin-left:-3.5px}.ofis-chip{font-size:.7rem;padding:4px 8px}.ofis-chip span{display:none}}
-@media(hover:none){.ofis-tag{display:none}}
+.ofis-chips{display:none}
+@media(max-width:1100px){.ofis-kart{padding:4px 7px}.ok-mt{display:none}.ok-ac{-webkit-line-clamp:1}}
+@media(max-width:700px){.ofis-chips{display:flex}.ofis-kart{width:auto;padding:2px 6px;border-top-width:1px}.ok-ac,.ok-st{display:none}.ok-h b{font-size:.52rem;letter-spacing:.06em}.ofis-kart .dot{width:5px;height:5px}}
 @media(prefers-reduced-motion:reduce){.ofis-spot::before{animation:none!important}}
 </style>
 
@@ -1980,14 +1986,17 @@ function ofisMedia(){
  }else f.append(im);
  return f;
 }
-function ofisSpot(id,name,color,st,label,onclick,act){
+function ofisSpot(id,name,color,st,label,onclick,act,mt){
  const p=OFIS_DESK[id],b=document.createElement('button');
- b.type='button';b.className='ofis-spot st-'+st+(id==='jarvis'?' is-j':'')+(p[1]<35?' lo':'');b.dataset.agent=id;
+ b.type='button';b.className='ofis-spot st-'+st+(id==='jarvis'?' is-j':'');b.dataset.agent=id;
  b.style.cssText='--c:'+color+';left:'+(p[0]-p[2]/2)+'%;top:'+(p[1]-p[3]/2)+'%;width:'+p[2]+'%;height:'+p[3]+'%';
  b.setAttribute('aria-label',name+'. Holati: '+label+(act?'. '+act:''));
- const tag=node('span','');tag.className='ofis-tag';
- tag.append(Object.assign(node('i',''),{className:'dot'}),node('b',name),Object.assign(node('em',act||label),{}));
- b.append(tag);b.onclick=onclick;return b;
+ /* kabinet kartochkasi: doim ko'rinadi */
+ const k=node('span','');k.className='ofis-kart';
+ const h=node('span','');h.className='ok-h';h.append(Object.assign(node('i',''),{className:'dot'}),node('b',name),Object.assign(node('em',label),{className:'ok-st'}));
+ k.append(h,Object.assign(node('span',act||''),{className:'ok-ac'}));
+ if(mt)k.append(Object.assign(node('span',mt),{className:'ok-mt mono'}));
+ b.append(k);b.onclick=onclick;return b;
 }
 function ofisChip(id,name,color,st,label,onclick){
  const b=document.createElement('button');b.type='button';b.className='ofis-chip st-'+st;b.dataset.agent=id;b.style.setProperty('--c',color);
@@ -1998,10 +2007,10 @@ function renderOfis(box){
  let g=box.querySelector('.ofis-scene'),row=box.querySelector('.ofis-chips');
  if(!g){g=node('div','');g.className='ofis-scene';g.append(ofisMedia());row=node('div','');row.className='ofis-chips';box.replaceChildren(g,row);}
  const w=T.tasks.filter(t=>t.status==='bajarilmoqda').length;
- const list=[...AGENTS.map(a=>{const st=poStatus(a);return {id:a.id,name:a.name,color:a.color,st,label:OFIS_ST[st][0],act:st==='w'?(OFIS_ACT[a.id]||a.role):a.role,go:()=>openDesk(a)};}),
-  {id:'jarvis',name:'JARVIS',color:'#ffc94a',st:w?'w':'i',label:w?w+' agent ishlamoqda':'tayyor',act:'Bosh yordamchi: topshiriqlarni taqsimlaydi',go:()=>{switchPanel('home');$('cmd')?.focus();}}];
+ const list=[...AGENTS.map(a=>{const st=poStatus(a);return {id:a.id,name:a.name,color:a.color,st,label:OFIS_ST[st][0],act:st==='w'?(OFIS_ACT[a.id]||a.role):a.role,mt:a.metric?a.metric():'',go:()=>openDesk(a)};}),
+  {id:'jarvis',name:'JARVIS',color:'#ffc94a',st:w?'w':'i',label:w?w+' agent ishlamoqda':'tayyor',act:'Bosh yordamchi: topshiriqlarni taqsimlaydi',mt:AGENTS.length+' agent · '+T.tasks.length+' topshiriq',go:()=>{switchPanel('home');$('cmd')?.focus();}}];
  g.querySelectorAll('.ofis-spot').forEach(s=>s.remove());
- g.append(...list.filter(x=>OFIS_DESK[x.id]).map(x=>ofisSpot(x.id,x.name,x.color,x.st,x.label,x.go,x.act)));
+ g.append(...list.filter(x=>OFIS_DESK[x.id]).map(x=>ofisSpot(x.id,x.name,x.color,x.st,x.label,x.go,x.act,x.mt)));
  row.replaceChildren(...[list[list.length-1],...list.slice(0,-1)].map(x=>ofisChip(x.id,x.name,x.color,x.st,x.label,x.go)));
 }
 
