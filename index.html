@@ -370,14 +370,14 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 @media(prefers-reduced-motion:reduce){.ofis-spot::before{animation:none!important}}
 .ofis-live{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .ol-p{position:absolute;background-repeat:no-repeat;transform-origin:50% 92%;
- -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);
- animation:olbreath 3.6s ease-in-out infinite,olsway 7s ease-in-out infinite;will-change:transform}
-@keyframes olbreath{0%,100%{scale:1 1}50%{scale:1.012 1.022}}
-@keyframes olsway{0%,100%{rotate:0deg;translate:0 0}30%{rotate:.7deg;translate:.4% -.3%}70%{rotate:-.6deg;translate:-.4% 0}}
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);
+ animation:olbreath 3s ease-in-out infinite,olsway 5.5s ease-in-out infinite;will-change:transform}
+@keyframes olbreath{0%,100%{scale:1 1}50%{scale:1.03 1.055}}
+@keyframes olsway{0%,100%{rotate:0deg;translate:0 0}25%{rotate:2deg;translate:1.5% -1%}50%{rotate:0deg;translate:0 -1.6%}75%{rotate:-2deg;translate:-1.5% 0}}
 .ol-g{position:absolute;width:7%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
  background:radial-gradient(circle,rgba(190,150,255,.55),rgba(140,90,255,.18) 45%,transparent 70%);
- mix-blend-mode:screen;animation:olglow 4.2s ease-in-out infinite}
-@keyframes olglow{0%,100%{opacity:.15}50%{opacity:.6}}
+ mix-blend-mode:screen;animation:olglow 3s ease-in-out infinite}
+@keyframes olglow{0%,100%{opacity:.2}50%{opacity:.95}}
 @media (prefers-reduced-motion:reduce){.ofis-live{display:none}}
 </style>
 
