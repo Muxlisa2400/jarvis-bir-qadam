@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>JARVIS BirQadam</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="BirQadam ish bilan ta'minlash markazi uchun JARVIS boshqaruv paneli: vakansiyalar, arizalar, shikoyatlar va kuzatuvlar.">
@@ -209,6 +210,12 @@ pre.json{margin:0;max-height:200px;overflow:auto;background:var(--bg);border:1px
 @keyframes bob{50%{transform:translateY(-3px)}}
 .mapbox{position:relative;height:420px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0a0620}
 .ymap,.fmap{position:absolute;inset:0;width:100%;height:100%}
+.city3d{position:relative;height:460px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#06030f}
+.city3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab;outline:none}
+.city3d canvas:active{cursor:grabbing}
+.city3d canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.city3d .x3d-zaxira,.city3d .x3d-yuk{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font:500 .8rem var(--font-mono);letter-spacing:.06em}
+@media(max-width:900px){.city3d{height:340px}}
 .grid.wide2{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
 #subList{max-height:680px;overflow-y:auto;padding-right:4px}
 #subStats{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
@@ -324,6 +331,12 @@ pre.json{margin:0;max-height:200px;overflow:auto;background:var(--bg);border:1px
       <div class="row between"><h2>Ofis</h2><span class="pill"><span class="dot on"></span><span id="officeInfo">Agentlar ish joyida</span></span></div>
       <p>Agentlar ofisda o‘z stollarida ishlaydi. Topshiriq olgan agentning ekrani yonadi va nima ustida ishlayotgani yoziladi. Stolni bossangiz, o‘sha agentga topshiriq berasiz.</p>
       <div class="plan"><div id="officePlan"></div></div>
+    </article>
+    <article class="card" id="city3dCard" style="margin-top:18px">
+      <div class="row between"><h2>Tashkent City · 3D</h2><span id="city3dState" class="pill"><span class="dot"></span><span>Yuklanmagan</span></span></div>
+      <p>Tashkent City va atrofidagi 1,6 km hudud: binolar haqiqiy balandligi bilan, yo‘llar, Anhor va bog‘. Sichqoncha bilan aylantiring, g‘ildirak bilan yaqinlashtiring, o‘ng tugma bilan suring.</p>
+      <div id="city3d" class="city3d"><div class="x3d-yuk">3D xarita yuklanmoqda…</div></div>
+      <div class="row" style="margin-top:10px"><button id="city3dReset" type="button" class="ghost">Ko‘rinishni tiklash</button><small>Manba: © OpenStreetMap hissadorlari</small></div>
     </article>
     <div class="grid wide2" style="margin-top:18px">
       <article class="card" id="mapCard">
@@ -661,7 +674,7 @@ function hud(){
 }
 function refresh(){
  hud();
- if(tab==='office')renderMapPanel();
+ if(tab==='office'){renderMapPanel();mountCity3d();}
  if(tab==='integrations')renderIntegrations();
  if(groups[tab]){form();list();}
  if(tab==='settings')$('audit').replaceChildren(...(state.audit.length?state.audit.slice(0,30).map(x=>node('p',x,'item')):[node('p','Amallar hali yo‘q.','empty')]));
@@ -1406,6 +1419,22 @@ function loadYandex(){
  ymPromise.catch(()=>{});
  return ymPromise;
 }
+/* ---- Tashkent City 3D (xarita3d.js faqat «Ofis va xarita» ochilganda yuklanadi) ---- */
+let city3d=null,city3dLoading=false;
+function mountCity3d(){
+ const el=$('city3d');if(!el||city3d||city3dLoading)return;
+ city3dLoading=true;setPill('city3dState',false,'Yuklanmoqda');
+ const s=document.createElement('script');s.src='xarita3d.js';s.async=true;
+ s.onload=()=>{city3dLoading=false;
+  if(!window.JarvisXarita3D){s.onerror();return;}
+  el.addEventListener('x3d:tayyor',()=>setPill('city3dState',true,'Jonli'),{once:true});
+  city3d=window.JarvisXarita3D.mount(el,{tema:'binafsha'});
+  if(el.dataset.x3dHolat==='tayyor')setPill('city3dState',true,'Jonli');
+ };
+ s.onerror=()=>{city3dLoading=false;s.remove();setPill('city3dState',false,'Yuklanmadi');
+  el.innerHTML='';const d=document.createElement('div');d.className='x3d-zaxira';d.textContent='3D xarita fayli (xarita3d.js) yuklanmadi. U index.html bilan bitta papkada turishi kerak.';el.append(d);};
+ document.head.append(s);
+}
 function setPill(id,on,text){
  const el=$(id);if(!el)return;
  el.replaceChildren(node('span',undefined,'dot'+(on?' on':'')),node('span',text));
@@ -1627,6 +1656,7 @@ function renderIntegrations(){
  $('srcInfo').textContent=SUBS.length?(subLine()+(INT.updated?' Oxirgi yangilanish: '+hhmmFull(INT.updated)+'.':'')):'Hozircha obunachi yuklanmagan.';
  setPill('srcStatus',SUBS.length>0,SUBS.length?c.jami+' ta obunachi':'Ulanmagan');
 }
+$('city3dReset').onclick=()=>{if(city3d)city3d.resetView();};
 $('ymSave').onclick=()=>{
  const v=$('ymKey').value.trim();
  if(!v){notice('Kalitni kiriting.');return;}
