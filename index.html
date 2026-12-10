@@ -368,6 +368,17 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 @media(max-width:1100px){.ofis-kart{padding:4px 7px}.ok-mt{display:none}.ok-ac{-webkit-line-clamp:1}}
 @media(max-width:700px){.ofis-chips{display:flex}.ofis-kart{width:auto;padding:2px 6px;border-top-width:1px}.ok-ac,.ok-st{display:none}.ok-h b{font-size:.52rem;letter-spacing:.06em}.ofis-kart .dot{width:5px;height:5px}}
 @media(prefers-reduced-motion:reduce){.ofis-spot::before{animation:none!important}}
+.ofis-live{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.ol-p{position:absolute;background-repeat:no-repeat;transform-origin:50% 92%;
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);
+ animation:olbreath 3.6s ease-in-out infinite,olsway 7s ease-in-out infinite;will-change:transform}
+@keyframes olbreath{0%,100%{scale:1 1}50%{scale:1.012 1.022}}
+@keyframes olsway{0%,100%{rotate:0deg;translate:0 0}30%{rotate:.7deg;translate:.4% -.3%}70%{rotate:-.6deg;translate:-.4% 0}}
+.ol-g{position:absolute;width:7%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+ background:radial-gradient(circle,rgba(190,150,255,.55),rgba(140,90,255,.18) 45%,transparent 70%);
+ mix-blend-mode:screen;animation:olglow 4.2s ease-in-out infinite}
+@keyframes olglow{0%,100%{opacity:.15}50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.ofis-live{display:none}}
 </style>
 
 <main>
@@ -1984,8 +1995,24 @@ function ofisMedia(){
   const v=document.createElement('video');v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';
   v.poster=OFIS_SCENE.img;v.src=OFIS_SCENE.vid;v.setAttribute('aria-hidden','true');
   v.onerror=()=>v.replaceWith(im);f.append(v);ofisObs?.observe(v);
- }else f.append(im);
+ }else{f.append(im);if(!still)f.append(ofisLive());}
  return f;
+}
+/* video yo'q payt: har bir qizning bo'lagi sekin "nafas oladi", ekran nuri yonib-o'chadi */
+const OFIS_PPL=[[185,22,265,112],[450,20,545,112],[750,20,840,112],[120,172,225,270],[460,182,555,282],[795,167,885,262],[125,367,225,468],[450,367,550,478],[785,367,905,468]]; // 1000x563 shkalada
+function ofisLive(){
+ const L=node('div','');L.className='ofis-live';L.setAttribute('aria-hidden','true');
+ OFIS_PPL.forEach(([x1,y1,x2,y2],i)=>{
+  const w=x2-x1,h=y2-y1,p=node('div','');p.className='ol-p';
+  Object.assign(p.style,{left:x1/10+'%',top:y1/5.63+'%',width:w/10+'%',height:h/5.63+'%',
+   backgroundImage:`url(${OFIS_SCENE.img})`,backgroundSize:`${1e5/w}% ${563e2/h}%`,
+   backgroundPosition:`${x1/(1000-w)*100}% ${y1/(563-h)*100}%`,
+   animationDelay:`${-(i*0.83)%3.6}s, ${-(i*1.7)%7}s`});
+  const g=node('div','');g.className='ol-g';
+  Object.assign(g.style,{left:(x1+x2)/20+'%',top:(y1+h*.35)/5.63+'%',animationDelay:`${-(i*0.61)%4.2}s`});
+  L.append(p,g);
+ });
+ return L;
 }
 function ofisSpot(id,name,color,st,label,onclick,act,mt){
  const p=OFIS_DESK[id],b=document.createElement('button');
