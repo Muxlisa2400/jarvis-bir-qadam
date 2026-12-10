@@ -339,12 +339,12 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 .ofis-scene{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#3b2a1f,#1c1430 70%);border:1px solid #ffffff14;box-shadow:0 10px 40px #0007}
 .ofis-media,.ofis-media img,.ofis-media video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
 .ofis-scene::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #0b071988;border-radius:inherit}
-.ofis-spot{--c:#c084ff;position:absolute;z-index:1;padding:0;border:0;background:transparent;border-radius:14px;cursor:pointer;font:inherit;color:#fff;transition:background .25s,box-shadow .25s}
-.ofis-spot::before{content:"";position:absolute;left:50%;top:6%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#8d86a8;box-shadow:0 0 0 2px #0b0719aa}
+.ofis-spot{--c:#c084ff;position:absolute;z-index:1;padding:0;border:0;background:transparent;border-radius:6px;cursor:pointer;font:inherit;color:#fff;transition:background .25s,box-shadow .25s}
+.ofis-spot::before{display:none;content:"";position:absolute;left:50%;top:6%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#8d86a8;box-shadow:0 0 0 2px #0b0719aa}
 .ofis-spot.st-w::before{background:var(--c);box-shadow:0 0 0 2px #0b0719aa,0 0 10px var(--c);animation:ofpulse 1.2s ease-in-out infinite}
 .ofis-spot.st-q::before{background:#f5c15a}.ofis-spot.st-d::before{background:#5fe0a0}
 .ofis-spot:hover,.ofis-spot:focus-visible{background:color-mix(in srgb,var(--c) 10%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent),0 0 24px color-mix(in srgb,var(--c) 25%,transparent);outline:0}
-.ofis-kart{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);width:min(92%,190px);display:grid;gap:2px;padding:6px 9px 7px;border-radius:9px;text-align:left;background:#0b0719d9;backdrop-filter:blur(6px);border:1px solid #ffffff1c;border-top:2px solid var(--c);box-shadow:0 6px 18px #0008;pointer-events:none;transition:transform .2s,border-color .2s}
+.ofis-kart{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:min(92%,190px);display:grid;gap:2px;padding:6px 9px 7px;border-radius:9px;text-align:left;background:#0b0719d9;backdrop-filter:blur(6px);border:1px solid #ffffff1c;border-top:2px solid var(--c);box-shadow:0 6px 18px #0008;pointer-events:none;transition:transform .2s,border-color .2s}
 .ok-h{display:flex;align-items:center;gap:6px;min-width:0}
 .ok-h b{font:700 .7rem var(--font-hud,inherit);letter-spacing:.1em;color:color-mix(in srgb,var(--c) 70%,#fff)}
 .ok-st{margin-left:auto;font-style:normal;font-size:.62rem;color:#b9b2d3;white-space:nowrap}
@@ -352,6 +352,7 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 .ok-mt{font-size:.6rem;color:color-mix(in srgb,var(--c) 70%,#fff)}
 .ofis-spot:hover .ofis-kart,.ofis-spot:focus-visible .ofis-kart{transform:translateX(-50%) translateY(-3px);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
 .ofis-spot.st-w .ofis-kart{box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent),0 6px 22px color-mix(in srgb,var(--c) 25%,transparent)}
+.ofis-spot.sm .ofis-kart{bottom:2px;padding:4px 9px}.ofis-spot.sm .ok-ac{display:none}
 .ofis-spot.is-j .ofis-kart{width:min(80%,220px)}
 .ofis-kart .dot,.ofis-chip .dot{width:7px;height:7px;border-radius:50%;background:#8d86a8;flex:none}
 .st-w .dot{background:var(--c);box-shadow:0 0 6px var(--c)}.st-q .dot{background:#f5c15a}.st-d .dot{background:#5fe0a0}
@@ -1973,7 +1974,7 @@ function poStatus(a){
 /* ofis sahnasi: bitta umumiy ofis (tepadan), har stolga bosiladigan joy */
 const OFIS_SCENE={img:OFIS_IMG+'ofis.jpg',vid:''};/* video tayyor bo'lsa: vid:OFIS_IMG+'ofis.mp4' */
 /* stollar o'rni rasmga nisbatan foizda: x,y markaz; w,h bosiladigan maydon */
-const OFIS_DESK={brifing:[24,21,24,30],moslash:[50.5,20,22,30],shikoyat:[77.5,19,24,30],kuzatuv:[20.5,52,25,30],jarvis:[50,47,30,32],xat:[80,49,24,30],sifat:[20.5,80,24,30],vakansiya:[50.5,80,22,30],xotira:[86,76,20,34]};
+const OFIS_DESK={brifing:[19.5,13.3,29,26.6],moslash:[50.25,13.3,31.5,26.6],shikoyat:[81.25,13.3,29.5,26.6],xat:[15.25,44.5,26.5,34],jarvis:[50.5,44.5,43,34],kuzatuv:[85.5,44.5,26,34],sifat:[16.5,81.25,31,36.5],vakansiya:[50.75,81.25,36.5,36.5],xotira:[84.25,81.25,29.5,36.5]};
 function ofisMedia(){
  const f=node('div','');f.className='ofis-media';
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1988,7 +1989,7 @@ function ofisMedia(){
 }
 function ofisSpot(id,name,color,st,label,onclick,act,mt){
  const p=OFIS_DESK[id],b=document.createElement('button');
- b.type='button';b.className='ofis-spot st-'+st+(id==='jarvis'?' is-j':'');b.dataset.agent=id;
+ b.type='button';b.className='ofis-spot st-'+st+(id==='jarvis'?' is-j':'')+(p[3]<30?' sm':'');b.dataset.agent=id;
  b.style.cssText='--c:'+color+';left:'+(p[0]-p[2]/2)+'%;top:'+(p[1]-p[3]/2)+'%;width:'+p[2]+'%;height:'+p[3]+'%';
  b.setAttribute('aria-label',name+'. Holati: '+label+(act?'. '+act:''));
  /* kabinet kartochkasi: doim ko'rinadi */
