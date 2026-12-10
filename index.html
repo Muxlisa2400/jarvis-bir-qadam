@@ -262,6 +262,12 @@ pre.json{margin:0;max-height:200px;overflow:auto;background:var(--bg);border:1px
       </div>
       <div id="agentsR" class="agents"></div>
     </div>
+    <article class="card" id="city3dCard">
+      <div class="row between"><h2>O‘zbekiston · 3D xarita</h2><span id="city3dState" class="pill"><span class="dot"></span><span>Yuklanmagan</span></span></div>
+      <p>Butun O‘zbekiston: yo‘llar turiga qarab haqiqiy kengligida, ko‘priklar, temir yo‘l, metro va binolar balandligi bilan. Sichqoncha bilan suring, o‘ng tugma (yoki Ctrl) bilan aylantiring va qiyalating, g‘ildirak bilan yaqinlashtiring.</p>
+      <div id="city3d" class="city3d"><div class="x3d-yuk">3D xarita yuklanmoqda…</div></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="ghost" data-joy="tashkentCity">Tashkent City</button><button type="button" class="ghost" data-joy="toshkent">Toshkent</button><button type="button" class="ghost" data-joy="ozbekiston">O‘zbekiston</button><small>Xarita internet orqali bo‘laklab yuklanadi.</small></div>
+    </article>
     <div class="grid wide">
       <div style="display:grid;gap:18px;align-content:start;min-width:0">
         <article class="card" id="taskCard">
@@ -331,12 +337,6 @@ pre.json{margin:0;max-height:200px;overflow:auto;background:var(--bg);border:1px
       <div class="row between"><h2>Ofis</h2><span class="pill"><span class="dot on"></span><span id="officeInfo">Agentlar ish joyida</span></span></div>
       <p>Agentlar ofisda o‘z stollarida ishlaydi. Topshiriq olgan agentning ekrani yonadi va nima ustida ishlayotgani yoziladi. Stolni bossangiz, o‘sha agentga topshiriq berasiz.</p>
       <div class="plan"><div id="officePlan"></div></div>
-    </article>
-    <article class="card" id="city3dCard" style="margin-top:18px">
-      <div class="row between"><h2>O‘zbekiston · 3D xarita</h2><span id="city3dState" class="pill"><span class="dot"></span><span>Yuklanmagan</span></span></div>
-      <p>Butun O‘zbekiston: yo‘llar turiga qarab haqiqiy kengligida, ko‘priklar, temir yo‘l, metro va binolar balandligi bilan. Sichqoncha bilan suring, o‘ng tugma (yoki Ctrl) bilan aylantiring va qiyalating, g‘ildirak bilan yaqinlashtiring.</p>
-      <div id="city3d" class="city3d"><div class="x3d-yuk">3D xarita yuklanmoqda…</div></div>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="ghost" data-joy="tashkentCity">Tashkent City</button><button type="button" class="ghost" data-joy="toshkent">Toshkent</button><button type="button" class="ghost" data-joy="ozbekiston">O‘zbekiston</button><small>Xarita internet orqali bo‘laklab yuklanadi.</small></div>
     </article>
     <div class="grid wide2" style="margin-top:18px">
       <article class="card" id="mapCard">
@@ -674,7 +674,8 @@ function hud(){
 }
 function refresh(){
  hud();
- if(tab==='office'){renderMapPanel();mountCity3d();}
+ if(tab==='home')mountCity3d();
+ if(tab==='office')renderMapPanel();
  if(tab==='integrations')renderIntegrations();
  if(groups[tab]){form();list();}
  if(tab==='settings')$('audit').replaceChildren(...(state.audit.length?state.audit.slice(0,30).map(x=>node('p',x,'item')):[node('p','Amallar hali yo‘q.','empty')]));
@@ -1419,7 +1420,7 @@ function loadYandex(){
  ymPromise.catch(()=>{});
  return ymPromise;
 }
-/* ---- O'zbekiston 3D xaritasi (xarita3d.js faqat «Ofis va xarita» ochilganda yuklanadi) ---- */
+/* ---- O'zbekiston 3D xaritasi (bosh sahifada turadi; xarita3d.js sahifa ochilgach yuklanadi) ---- */
 let city3d=null,city3dLoading=false;
 function city3dFail(text){
  const el=$('city3d');setPill('city3dState',false,'Ulanmadi');
