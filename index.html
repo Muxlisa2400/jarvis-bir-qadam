@@ -379,6 +379,8 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
  mix-blend-mode:screen;animation:olglow 3s ease-in-out infinite}
 @keyframes olglow{0%,100%{opacity:.2}50%{opacity:.95}}
 @media (prefers-reduced-motion:reduce){.ofis-live{display:none}}
+.ofis-scene.is-px{background:#141936}
+.ofis-px{image-rendering:pixelated;image-rendering:crisp-edges}
 </style>
 
 <main>
@@ -1986,7 +1988,121 @@ function poStatus(a){
 const OFIS_SCENE={img:OFIS_IMG+'ofis.jpg',vid:''};/* video tayyor bo'lsa: vid:OFIS_IMG+'ofis.mp4' */
 /* stollar o'rni rasmga nisbatan foizda: x,y markaz; w,h bosiladigan maydon */
 const OFIS_DESK={brifing:[19.5,13.3,29,26.6],moslash:[50.25,13.3,31.5,26.6],shikoyat:[81.25,13.3,29.5,26.6],xat:[15.25,44.5,26.5,34],jarvis:[50.5,44.5,43,34],kuzatuv:[85.5,44.5,26,34],sifat:[16.5,81.25,31,36.5],vakansiya:[50.75,81.25,36.5,36.5],xotira:[84.25,81.25,29.5,36.5]};
+/* ---- piksel ofis: 9 xona, qizlar ishlaydi va yuradi (kutubxonasiz, canvas) ---- */
+const OFIS_MODE='pixel'; // 'photo' = eski rasmli ofis
+const PX={W:384,H:216,RW:120,RH:62,X:[4,132,260],Y:[4,77,150],CF:[75,148],GX:[128,256],DX:30};
+const PX_ROOM={brifing:[0,0],moslash:[1,0],shikoyat:[2,0],xat:[0,1],jarvis:[1,1],kuzatuv:[2,1],sifat:[0,2],vakansiya:[1,2],xotira:[2,2]};
+const PX_LOOK={brifing:['#d9c3a0','#8a6f52'],moslash:['#9fb894','#5e7a5a'],shikoyat:['#b4b4c0','#5f6070'],xat:['#e3a0ad','#9b5966'],jarvis:['#a2477f','#2a2433'],kuzatuv:['#c1a8e6','#6c5a96'],sifat:['#efe4cc','#a89470'],vakansiya:['#8fb0dc','#4d6b9a'],xotira:['#d27a55','#8a4a32']}; // [ro'mol, ko'ylak]
+if(OFIS_MODE==='pixel')for(const[id,[c,r]]of Object.entries(PX_ROOM))OFIS_DESK[id]=[(PX.X[c]+PX.RW/2)/PX.W*100,(PX.Y[r]+PX.RH/2)/PX.H*100,PX.RW/PX.W*100,PX.RH/PX.H*100];
+const pxCol=id=>id==='jarvis'?'#ffc94a':(AGENTS.find(a=>a.id===id)?.color||'#c084ff');
+const pxRoom=id=>{const[c,r]=PX_ROOM[id];return{x:PX.X[c],y:PX.Y[r],c,r};};
+function pxLayers(){
+ const mk=()=>{const c=document.createElement('canvas');c.width=PX.W;c.height=PX.H;return c;};
+ const bg=mk(),fr=mk(),b=bg.getContext('2d'),f=fr.getContext('2d');
+ const R=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ R(b,0,0,PX.W,PX.H,'#141936');
+ for(const cy of [71,144])for(let x=6;x<PX.W-6;x+=12)R(b,x,cy,6,1,'#2b3263');
+ for(const gx of PX.GX)for(let y=6;y<PX.H-6;y+=12)R(b,gx,y,1,6,'#2b3263');
+ for(const id in PX_ROOM){
+  const{x,y,r}=pxRoom(id),W=PX.RW,H=PX.RH;
+  R(b,x,y,W,H,'#3a417c');R(b,x+2,y+2,W-4,H-4,'#1f2547');
+  for(let ty=y+9,k=0;ty<y+H-3;ty+=5,k++)for(let tx=x+4+(k%2?3:0);tx<x+W-4;tx+=6)R(b,tx,ty,2,2,'#262d57');
+  R(b,x,y,W,6,pxCol(id));R(b,x,y+6,W,1,'#00000066');
+  if(r===2)R(b,x+PX.DX-8,y,17,8,'#1f2547');else R(b,x+PX.DX-8,y+H-2,17,2,'#1f2547'); // eshik
+  // javon
+  R(b,x+6,y+10,15,19,'#6b4326');R(b,x+7,y+11,13,17,'#3d2616');
+  ['#e06666','#f5c15a','#5fe0a0','#74e8fb','#c084ff','#f2a65a'].forEach((c,i)=>{R(b,x+8+(i%3)*4,y+12+((i/3)|0)*8,3,6,c);});
+  R(b,x+7,y+19,13,1,'#6b4326');
+  // kreslo suyanchig'i
+  R(b,x+56,y+6,20,16,'#4b5395');R(b,x+58,y+7,16,4,'#5c66ad');
+  if(id!=='jarvis'){R(b,x+103,y+19,8,6,'#b5652d');R(b,x+102,y+11,10,8,'#3fae5a');R(b,x+104,y+9,3,3,'#55c46e');R(b,x+108,y+13,3,3,'#2e8b46');}
+  else{R(b,x+97,y+42,10,4,'#3a417c');R(b,x+99,y+40,6,2,'#5c66ad');}
+  // stol (oldingi qatlam)
+  R(f,x+42,y+24,44,10,'#d98a3a');R(f,x+42,y+24,44,2,'#eda75c');R(f,x+43,y+34,3,3,'#8a5424');R(f,x+82,y+34,3,3,'#8a5424');
+  R(f,x+44,y+16,13,9,'#0d1020');R(f,x+49,y+25,3,1,'#0d1020');R(f,x+76,y+21,8,4,'#f2f2f2');R(f,x+77,y+20,6,1,'#dcdcdc');
+  if(id==='jarvis'){R(f,x+44,y+16,13,9,'#0d1020');R(f,x+36,y+18,8,7,'#0d1020');}
+ }
+ return{bg,fr};
+}
+function pxGirl(g,fx,fy,h,d,o){
+ const x=Math.round(fx)-7,y=Math.round(fy)-26-(o.bob||0)*2,R=(a,b,w,hh,c)=>{g.fillStyle=c;g.fillRect(x+a*2,y+b*2,w*2,hh*2);};
+ R(2,0,3,1,h);R(1,1,5,1,h);R(0,2,7,4,h);R(2,2,3,2,'#f1c7a3');
+ if(!o.blink){R(2,2,1,1,'#2a1b14');R(4,2,1,1,'#2a1b14');}
+ R(1,6,5,5,d);R(0,6,1,4,d);R(6,6,1,4,d);
+ const s=o.walk?(o.f?1:-1):0;R(0,10+(s>0?-1:0),1,1,'#f1c7a3');R(6,10+(s<0?-1:0),1,1,'#f1c7a3');
+ if(!o.sit){R(1,11,5,1,d);const k='#2b2233';if(o.walk&&o.f){R(1,12,2,1,k);R(4,11,2,1,k);}else if(o.walk){R(1,11,2,1,k);R(4,12,2,1,k);}else{R(1,12,2,1,k);R(4,12,2,1,k);}}
+ if(o.paper){R(6,7,3,4,'#ffffff');R(7,8,1,1,'#9aa');}
+}
+function pxPath(pts){const o=[pts[0]];for(let i=1;i<pts.length;i++){const a=o[o.length-1],b=pts[i];if(a.x!==b.x&&a.y!==b.y)o.push({x:b.x,y:a.y});o.push(b);}return o.slice(1);}
+function pxExit(id){ // o'rindiqdan koridorgacha
+ const{x,y,r}=pxRoom(id),dx=x+PX.DX;
+ return [{x:x+94,y:y+34},{x:x+94,y:y+46},{x:dx,y:y+46},{x:dx,y:r===2?y+8:y+PX.RH+1},{x:dx,y:PX.CF[r===0?0:1]}];
+}
+function pxTrip(a,ids){
+ const R=pxRoom(a.id),seat={x:R.x+66,y:R.y+34},rnd=n=>Math.random()*n;
+ const st=a.st,goOut=Math.random()<(st==='w'?.3:.45);
+ let go;
+ if(goOut){
+  const others=ids.filter(i=>i!==a.id),t=others[(rnd(others.length))|0],T=pxRoom(t);
+  const ex=pxExit(a.id),en=pxExit(t).reverse();const c1=ex[ex.length-1].y,c2=en[0].y,mid=[];
+  if(c1!==c2){const gx=PX.GX[Math.abs(R.x+PX.DX-PX.GX[0])<Math.abs(R.x+PX.DX-PX.GX[1])?0:1];mid.push({x:gx,y:c1},{x:gx,y:c2});}
+  go=[...ex,...mid,...en.slice(0,3),{x:T.x+PX.DX+12+rnd(20)|0,y:T.y+46}];a.paper=Math.random()<.7;
+ }else{
+  const tg=[{x:R.x+14,y:R.y+42},{x:R.x+106,y:R.y+42},{x:R.x+30,y:R.y+46},{x:R.x+14,y:R.y+36}][rnd(4)|0];
+  go=[{x:R.x+94,y:R.y+34},{x:R.x+94,y:R.y+46},tg];a.paper=false;
+ }
+ a.path=pxPath([a.pos,...go]);a.back=pxPath([go[go.length-1],...go.slice(0,-1).reverse(),seat]);a.mode='walk';
+}
+function ofisPixel(){
+ const cv=document.createElement('canvas');cv.width=PX.W;cv.height=PX.H;cv.className='ofis-media ofis-px';cv.setAttribute('role','img');cv.setAttribute('aria-label','Ofis: agentlar o‘z xonalarida ishlamoqda');
+ const g=cv.getContext('2d'),L=pxLayers(),ids=Object.keys(PX_ROOM);
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const ag=ids.map((id,i)=>{const R=pxRoom(id),p={x:R.x+66,y:R.y+34};return{id,pos:{...p},seat:p,mode:'sit',wait:2+Math.random()*6+i*.4,path:[],back:null,st:'i',f:0,bl:0};});
+ let t0=0,acc=0,on=true,T=0;
+ const st=()=>cv.parentNode?._st||{};
+ function step(dt){
+  const S=st();T+=dt;
+  for(const a of ag){
+   a.st=S[a.id]||'i';
+   if(a.mode==='sit'||a.mode==='stand'){a.wait-=dt;if(a.wait<=0){
+    if(a.mode==='stand'){a.path=a.back;a.back=null;a.mode='walk';}
+    else if(Math.random()<(a.st==='w'?.35:.75))pxTrip(a,ids);else a.wait=3+Math.random()*5;}}
+   if(a.mode==='walk'){let m=dt*22;
+    while(m>0&&a.path.length){const q=a.path[0],dx=q.x-a.pos.x,dy=q.y-a.pos.y,d=Math.abs(dx)+Math.abs(dy);
+     if(d<=m){a.pos={x:q.x,y:q.y};a.path.shift();m-=d;}else{a.pos.x+=Math.sign(dx)*Math.min(m,Math.abs(dx));a.pos.y+=Math.sign(dy)*Math.min(m,Math.abs(dy));m=0;}}
+    a.f=((T*6)|0)%2;
+    if(!a.path.length){if(a.back){a.mode='stand';a.wait=1.5+Math.random()*2.5;}else{a.mode='sit';a.pos={...a.seat};a.paper=false;a.wait=4+Math.random()*7;}}}
+   a.bl=(T+a.seat.x*.37)%4<.15;
+  }
+ }
+ function draw(){
+  g.drawImage(L.bg,0,0);
+  for(const id of ids){const{x,y}=pxRoom(id),c=pxCol(id);
+   if(id==='jarvis'){const k=.5+.5*Math.sin(T*2.4),r=4+k*1.5;g.fillStyle='#5fd0ff33';g.beginPath();g.arc(x+102,y+34,r+3,0,7);g.fill();g.fillStyle=k>.5?'#8fe3ff':'#5fd0ff';g.beginPath();g.arc(x+102,y+34,r,0,7);g.fill();}
+  }
+  for(const a of ag)if(a.mode==='sit'){const[h,d]=PX_LOOK[a.id];pxGirl(g,a.pos.x,a.pos.y,h,d,{sit:1,blink:a.bl,bob:a.st==='w'&&((T*4)|0)%2?1:0});}
+  g.drawImage(L.fr,0,0);
+  for(const a of ag){const{x,y}=pxRoom(a.id),busy=a.mode==='sit'&&a.st==='w';
+   g.fillStyle=busy?(((T*5)|0)%2?pxCol(a.id):'#ffffff'):(a.mode==='sit'?pxCol(a.id):'#2a3160');g.fillRect(x+54,y+22,2,2);
+   if(id_sit(a)){g.fillStyle='#f1c7a3';const k=busy?((T*8)|0)%2:0;g.fillRect(a.pos.x-6,a.pos.y-10-k*2,3,2);g.fillRect(a.pos.x+3,a.pos.y-10-(busy?(1-k)*2:0),3,2);}}
+  ag.filter(a=>a.mode!=='sit').sort((p,q)=>p.pos.y-q.pos.y).forEach(a=>{const[h,d]=PX_LOOK[a.id];pxGirl(g,a.pos.x,a.pos.y,h,d,{walk:a.mode==='walk',f:a.f,blink:a.bl,paper:a.paper});});
+ }
+ const id_sit=a=>a.mode==='sit';
+ function loop(ts){
+  if(!cv.isConnected&&t0){return;}
+  const dt=t0?Math.min(.1,(ts-t0)/1000):0;t0=ts;acc+=dt;
+  if(acc>=1/20){step(acc);draw();acc=0;}
+  if(on)requestAnimationFrame(loop);else t0=0;
+ }
+ draw();
+ if(!still){
+  requestAnimationFrame(loop);
+  if(window.IntersectionObserver)new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(loop);}else if(!v)on=false;}).observe(cv);
+ }
+ return cv;
+}
 function ofisMedia(){
+ if(OFIS_MODE==='pixel')return ofisPixel();
  const f=node('div','');f.className='ofis-media';
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const im=new Image();im.src=OFIS_SCENE.img;im.alt='Ofis: agentlar o‘z stollarida ishlamoqda';im.decoding='async';
@@ -2037,6 +2153,7 @@ function renderOfis(box){
  const w=T.tasks.filter(t=>t.status==='bajarilmoqda').length;
  const list=[...AGENTS.map(a=>{const st=poStatus(a);return {id:a.id,name:a.name,color:a.color,st,label:OFIS_ST[st][0],act:st==='w'?(OFIS_ACT[a.id]||a.role):a.role,mt:a.metric?a.metric():'',go:()=>openDesk(a)};}),
   {id:'jarvis',name:'JARVIS',color:'#ffc94a',st:w?'w':'i',label:w?w+' agent ishlamoqda':'tayyor',act:'Bosh yordamchi: topshiriqlarni taqsimlaydi',mt:AGENTS.length+' agent · '+T.tasks.length+' topshiriq',go:()=>{switchPanel('home');$('cmd')?.focus();}}];
+ g._st=Object.fromEntries(list.map(x=>[x.id,x.st]));g.classList.toggle('is-px',OFIS_MODE==='pixel');
  g.querySelectorAll('.ofis-spot').forEach(s=>s.remove());
  g.append(...list.filter(x=>OFIS_DESK[x.id]).map(x=>ofisSpot(x.id,x.name,x.color,x.st,x.label,x.go,x.act,x.mt)));
  row.replaceChildren(...[list[list.length-1],...list.slice(0,-1)].map(x=>ofisChip(x.id,x.name,x.color,x.st,x.label,x.go)));
