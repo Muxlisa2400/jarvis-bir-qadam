@@ -211,8 +211,8 @@ pre.json{margin:0;max-height:200px;overflow:auto;background:var(--bg);border:1px
 .mapbox{position:relative;height:420px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0a0620}
 .ymap,.fmap{position:absolute;inset:0;width:100%;height:100%}
 .city3d{position:relative;height:460px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#06030f}
-.city3d canvas{display:block;width:100%!important;height:100%!important;cursor:grab;outline:none}
-.city3d canvas:active{cursor:grabbing}
+.city3d canvas{outline:none}
+.city3d .maplibregl-ctrl-attrib{font-size:11px}
 .city3d canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .city3d .x3d-zaxira,.city3d .x3d-yuk{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font:500 .8rem var(--font-mono);letter-spacing:.06em}
 @media(max-width:900px){.city3d{height:340px}}
@@ -333,10 +333,10 @@ pre.json{margin:0;max-height:200px;overflow:auto;background:var(--bg);border:1px
       <div class="plan"><div id="officePlan"></div></div>
     </article>
     <article class="card" id="city3dCard" style="margin-top:18px">
-      <div class="row between"><h2>Tashkent City · 3D</h2><span id="city3dState" class="pill"><span class="dot"></span><span>Yuklanmagan</span></span></div>
-      <p>Tashkent City va atrofidagi 1,6 km hudud: binolar haqiqiy balandligi bilan, yo‘llar, Anhor va bog‘. Sichqoncha bilan aylantiring, g‘ildirak bilan yaqinlashtiring, o‘ng tugma bilan suring.</p>
+      <div class="row between"><h2>O‘zbekiston · 3D xarita</h2><span id="city3dState" class="pill"><span class="dot"></span><span>Yuklanmagan</span></span></div>
+      <p>Butun O‘zbekiston: yo‘llar turiga qarab haqiqiy kengligida, ko‘priklar, temir yo‘l, metro va binolar balandligi bilan. Sichqoncha bilan suring, o‘ng tugma (yoki Ctrl) bilan aylantiring va qiyalating, g‘ildirak bilan yaqinlashtiring.</p>
       <div id="city3d" class="city3d"><div class="x3d-yuk">3D xarita yuklanmoqda…</div></div>
-      <div class="row" style="margin-top:10px"><button id="city3dReset" type="button" class="ghost">Ko‘rinishni tiklash</button><small>Manba: © OpenStreetMap hissadorlari</small></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button type="button" class="ghost" data-joy="tashkentCity">Tashkent City</button><button type="button" class="ghost" data-joy="toshkent">Toshkent</button><button type="button" class="ghost" data-joy="ozbekiston">O‘zbekiston</button><small>Xarita internet orqali bo‘laklab yuklanadi.</small></div>
     </article>
     <div class="grid wide2" style="margin-top:18px">
       <article class="card" id="mapCard">
@@ -1419,8 +1419,13 @@ function loadYandex(){
  ymPromise.catch(()=>{});
  return ymPromise;
 }
-/* ---- Tashkent City 3D (xarita3d.js faqat «Ofis va xarita» ochilganda yuklanadi) ---- */
+/* ---- O'zbekiston 3D xaritasi (xarita3d.js faqat «Ofis va xarita» ochilganda yuklanadi) ---- */
 let city3d=null,city3dLoading=false;
+function city3dFail(text){
+ const el=$('city3d');setPill('city3dState',false,'Ulanmadi');
+ if(city3d){try{city3d.dispose();}catch(e){}city3d=null;}
+ el.innerHTML='';const d=document.createElement('div');d.className='x3d-zaxira';d.textContent=text;el.append(d);
+}
 function mountCity3d(){
  const el=$('city3d');if(!el||city3d||city3dLoading)return;
  city3dLoading=true;setPill('city3dState',false,'Yuklanmoqda');
@@ -1428,11 +1433,10 @@ function mountCity3d(){
  s.onload=()=>{city3dLoading=false;
   if(!window.JarvisXarita3D){s.onerror();return;}
   el.addEventListener('x3d:tayyor',()=>setPill('city3dState',true,'Jonli'),{once:true});
-  city3d=window.JarvisXarita3D.mount(el,{tema:'binafsha'});
-  if(el.dataset.x3dHolat==='tayyor')setPill('city3dState',true,'Jonli');
+  el.addEventListener('x3d:xato',()=>city3dFail('Xarita bo‘laklari yuklanmadi. Internet ulanishini tekshirib, sahifani yangilang.'),{once:true});
+  city3d=window.JarvisXarita3D.mount(el,{joy:'tashkentCity'});
  };
- s.onerror=()=>{city3dLoading=false;s.remove();setPill('city3dState',false,'Yuklanmadi');
-  el.innerHTML='';const d=document.createElement('div');d.className='x3d-zaxira';d.textContent='3D xarita fayli (xarita3d.js) yuklanmadi. U index.html bilan bitta papkada turishi kerak.';el.append(d);};
+ s.onerror=()=>{city3dLoading=false;s.remove();city3dFail('3D xarita fayli (xarita3d.js) yuklanmadi. U index.html bilan bitta papkada turishi kerak.');};
  document.head.append(s);
 }
 function setPill(id,on,text){
@@ -1656,7 +1660,7 @@ function renderIntegrations(){
  $('srcInfo').textContent=SUBS.length?(subLine()+(INT.updated?' Oxirgi yangilanish: '+hhmmFull(INT.updated)+'.':'')):'Hozircha obunachi yuklanmagan.';
  setPill('srcStatus',SUBS.length>0,SUBS.length?c.jami+' ta obunachi':'Ulanmagan');
 }
-$('city3dReset').onclick=()=>{if(city3d)city3d.resetView();};
+document.querySelectorAll('#city3dCard [data-joy]').forEach(b=>b.onclick=()=>{if(city3d)city3d.flyTo(b.dataset.joy);});
 $('ymSave').onclick=()=>{
  const v=$('ymKey').value.trim();
  if(!v){notice('Kalitni kiriting.');return;}
