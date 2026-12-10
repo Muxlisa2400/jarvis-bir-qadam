@@ -342,6 +342,7 @@ button.sm,.al button{min-height:30px;padding:4px 10px;font:600 .7rem var(--font-
 .ofis-card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 .ofis-ph{position:relative;aspect-ratio:3/2;background:linear-gradient(135deg,#3b2a1f,#1c1430 70%);overflow:hidden}
 .ofis-ph img,.ofis-ph video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 35%;transition:transform .5s}
+.ofis-ph video{object-position:50% 0}
 .ofis-card:hover .ofis-ph img,.ofis-card:hover .ofis-ph video{transform:scale(1.04)}
 .ofis-ph.noimg::after{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font:700 2.4rem var(--font-hud,inherit);color:color-mix(in srgb,var(--c) 70%,#fff);opacity:.55}
 .ofis-st{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:99px;font-size:.68rem;letter-spacing:.04em;color:#f1ecff;background:#0b0719c4;backdrop-filter:blur(4px);border:1px solid #ffffff1f}
@@ -1954,7 +1955,7 @@ scheduleApi();
 /* ---- ofis: har bir agent o'z ish stolida (rasm + HTML yozuvlar) ---- */
 const OFIS_IMG='assets/ofis/';
 /* video bor agentlar: assets/ofis/<id>.mp4 qo'shilganda shu ro'yxatga yoziladi */
-const OFIS_VID=new Set([]);
+const OFIS_VID=new Set(['brifing']);
 /* ekranda ko'rinmagan videolar to'xtab turadi (batareya va trafik tejaladi) */
 const ofisObs=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play?.().catch(()=>{});else v.pause?.();}),{threshold:.15}):null;
 const OFIS_ACT={brifing:'Kunlik brifingni yozmoqda',vakansiya:'Vakansiyalar jadvalini ko‘rmoqda',moslash:'Nomzod va vakansiyani solishtirmoqda',shikoyat:'Murojaatlarni o‘qib chiqmoqda',kuzatuv:'Kuzatuv ekranini tekshirmoqda',xat:'Rahbariyatga xat yozmoqda',xotira:'Arxiv va xotira yozuvlarini saralamoqda',sifat:'Ma’lumotlar sifatini tekshirmoqda'};
